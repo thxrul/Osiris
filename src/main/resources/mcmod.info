@@ -1,0 +1,22 @@
+[
+  {
+    "name": "Osiris",
+    "description": "Osiris client for Minecraft 1.8.9.",
+    "version": "${version}",
+    "mcversion": "1.8.9",
+    "authorList": [
+      "Osiris"
+    ]
+  },
+  {
+    "modid": "rsl",
+    "name": "RavenScriptLoader",
+    "description": "Raven script loader.",
+    "version": "1.0.3",
+    "mcversion": "1.8.9",
+    "url": "https://codeberg.org/monster-energy/raven-script-loader",
+    "authorList": [
+      "@maya.gay"
+    ]
+  }
+]

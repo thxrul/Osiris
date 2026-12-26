@@ -1,0 +1,34 @@
+{
+  "module_enable": {
+    "category": "master",
+    "sounds": ["myau:enable"]
+  },
+  "module_disable": {
+    "category": "master",
+    "sounds": ["myau:disable"]
+  },
+  "clickgui_open": {
+    "category": "master",
+    "sounds": ["myau:clickgui/gui-open"]
+  },
+  "clickgui_category": {
+    "category": "master",
+    "sounds": ["myau:clickgui/changing-categorys"]
+  },
+  "clickgui_module": {
+    "category": "master",
+    "sounds": ["myau:clickgui/reselecting-modules"]
+  },
+  "clickgui_slider": {
+    "category": "master",
+    "sounds": ["myau:clickgui/slider-moving"]
+  },
+  "clickgui_search": {
+    "category": "master",
+    "sounds": ["myau:clickgui/search-bar-click"]
+  },
+  "clickgui_mode_open": {
+    "category": "master",
+    "sounds": ["myau:clickgui/mode-section-open"]
+  }
+}

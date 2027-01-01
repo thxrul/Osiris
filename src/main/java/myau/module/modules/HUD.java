@@ -460,7 +460,7 @@ public class HUD extends Module {
         GlStateManager.tryBlendFuncSeparate(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, 1, 0);
 
         int count = this.activeModules.size();
-        boolean astolfo = myau.ui.impl.clickgui.minimal.MinimalTheme.isAstolfo();
+        boolean astolfo = this.getResolvedVisualStyle() != 0;
         int astolfoBase = myau.ui.impl.clickgui.minimal.MinimalTheme.resolveTargetAccent();
         for (int i = 0; i < count; i++) {
             Module module = this.activeModules.get(i);

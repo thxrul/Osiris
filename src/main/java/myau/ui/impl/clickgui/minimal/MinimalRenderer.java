@@ -999,4 +999,54 @@ public final class MinimalRenderer {
     private static float clamp01(float v) {
         return Math.max(0f, Math.min(1f, v));
     }
+
+    /** Renders a PNG icon texture tinted with an ARGB color using smooth GL_LINEAR filtering. */
+    public static void drawTintedTexture(net.minecraft.util.ResourceLocation location,
+                                         float x, float y, float w, float h, int argb) {
+        Minecraft mc = Minecraft.getMinecraft();
+        if (mc == null || mc.getTextureManager() == null || location == null) {
+            return;
+        }
+        GlStateManager.pushMatrix();
+        GlStateManager.enableBlend();
+        GlStateManager.tryBlendFuncSeparate(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, 1, 0);
+        GlStateManager.enableTexture2D();
+        mc.getTextureManager().bindTexture(location);
+        GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR);
+        GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR);
+        setGlColor(argb);
+        GL11.glBegin(GL11.GL_QUADS);
+        GL11.glTexCoord2f(0f, 0f);
+        GL11.glVertex2f(x, y);
+        GL11.glTexCoord2f(0f, 1f);
+        GL11.glVertex2f(x, y + h);
+        GL11.glTexCoord2f(1f, 1f);
+        GL11.glVertex2f(x + w, y + h);
+        GL11.glTexCoord2f(1f, 0f);
+        GL11.glVertex2f(x + w, y);
+        GL11.glEnd();
+        GlStateManager.color(1f, 1f, 1f, 1f);
+        GlStateManager.popMatrix();
+    }
+
+    /** Draws a horizontal ARGB gradient quad (used for Rise's sidebar drop-shadow edge). */
+    public static void drawHorizontalGradient(float x, float y, float w, float h, int leftArgb, int rightArgb) {
+        GlStateManager.pushMatrix();
+        GlStateManager.disableTexture2D();
+        GlStateManager.enableBlend();
+        GlStateManager.tryBlendFuncSeparate(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, 1, 0);
+        GlStateManager.shadeModel(GL11.GL_SMOOTH);
+        GL11.glBegin(GL11.GL_QUADS);
+        setGlColor(leftArgb);
+        GL11.glVertex2f(x, y);
+        GL11.glVertex2f(x, y + h);
+        setGlColor(rightArgb);
+        GL11.glVertex2f(x + w, y + h);
+        GL11.glVertex2f(x + w, y);
+        GL11.glEnd();
+        GlStateManager.shadeModel(GL11.GL_FLAT);
+        GlStateManager.enableTexture2D();
+        GlStateManager.color(1f, 1f, 1f, 1f);
+        GlStateManager.popMatrix();
+    }
 }

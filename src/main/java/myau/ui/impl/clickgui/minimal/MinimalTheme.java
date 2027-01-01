@@ -53,12 +53,94 @@ public final class MinimalTheme {
     public static final int ASTOLFO_TEXT_DISABLED = 0xFF555569;
     public static final int ASTOLFO_ICON_INACTIVE = 0xFF6E6E7D;
 
+    // Vape v4.21 palette extracted from gg.vape.ui.theme.ThemeColors
+    public static final int VAPE_WINDOW_BG_BLUR = 0xEA141414;
+    public static final int VAPE_WINDOW_BG_SOLID = 0xFA141414;
+    public static final int VAPE_WINDOW_BORDER = 0xFF363536;
+    public static final int VAPE_RAIL_BG = 0xFA1A191A;
+    public static final int VAPE_RAIL_BORDER = 0xFF363536;
+    public static final int VAPE_CARD_BG_DISABLED = 0xF51F1E1F;
+    public static final int VAPE_CARD_BG_ENABLED = 0xFA252426;
+    public static final int VAPE_CONTROL_BG = 0xFF282728;
+    public static final int VAPE_POPOVER_BG = 0xFA1A191A;
+    public static final int VAPE_TEXT_PRIMARY = 0xFFD1D1D1;
+    public static final int VAPE_TEXT_SECONDARY = 0xFFADADAD;
+    public static final int VAPE_TEXT_DISABLED = 0xFF7A7A7A;
+    public static final int VAPE_ICON_INACTIVE = 0xFF7A7A7A;
+
+    // Rise 6.9.5 palette extracted from com.alan.clients.ui.click.standard.UIColors
+    public static final int RISE_WINDOW_BG_BLUR = 0xE6171A21;
+    public static final int RISE_WINDOW_BG_SOLID = 0xFE171A21;
+    public static final int RISE_WINDOW_BORDER = 0x1EFFFFFF;
+    public static final int RISE_RAIL_BG = 0xF5121419;
+    public static final int RISE_RAIL_BORDER = 0x14FFFFFF;
+    public static final int RISE_CARD_BG_DISABLED = 0xD91B1F28;
+    public static final int RISE_CARD_BG_ENABLED = 0xF0222733;
+    public static final int RISE_CONTROL_BG = 0xE6121419;
+    public static final int RISE_POPOVER_BG = 0xFA171A21;
+    public static final int RISE_TEXT_PRIMARY = 0xFFFFFFFF;
+    public static final int RISE_TEXT_SECONDARY = 0xDCFFFFFF;
+    public static final int RISE_TEXT_DISABLED = 0x82FFFFFF;
+    public static final int RISE_ICON_INACTIVE = 0x82FFFFFF;
+
     private MinimalTheme() {
     }
 
     public static boolean isAstolfo() {
         ClickGUIModule gui = guiModule();
         return gui != null && gui.isAstolfoVisuals();
+    }
+
+    public static boolean isVape() {
+        ClickGUIModule gui = guiModule();
+        return gui != null && gui.isVapeVisuals();
+    }
+
+    public static boolean isRise() {
+        ClickGUIModule gui = guiModule();
+        return gui != null && gui.isRiseVisuals();
+    }
+
+    public static boolean hasLabeledSidebar() {
+        return isAstolfo() || isVape() || isRise();
+    }
+
+    /** Background color for a Render module card/overlay given resolved style (0=Osiris, 1=Hades, 2=Vape, 3=Rise). */
+    public static int styleCardBg(int style, boolean active) {
+        if (style == 2) return active ? VAPE_CARD_BG_ENABLED : VAPE_CARD_BG_DISABLED;
+        if (style == 3) return active ? RISE_CARD_BG_ENABLED : RISE_CARD_BG_DISABLED;
+        if (style == 1) return active ? ASTOLFO_CARD_BG_ENABLED : ASTOLFO_CARD_BG_DISABLED;
+        return active ? CARD_BG_ENABLED : CARD_BG_DISABLED;
+    }
+
+    /** Border color for a Render module card/overlay given resolved style (0=Osiris, 1=Hades, 2=Vape, 3=Rise). */
+    public static int styleBorder(int style, int accent, boolean active) {
+        if (style == 2) return active ? withAlpha(accent, 0.72f) : VAPE_WINDOW_BORDER;
+        if (style == 3) return active ? withAlpha(accent, 0.48f) : RISE_WINDOW_BORDER;
+        if (style == 1) return active ? withAlpha(accent, 0.55f) : ASTOLFO_WINDOW_BORDER;
+        return active ? withAlpha(accent, 0.45f) : WINDOW_BORDER;
+    }
+
+    /** Corner radius for a Render module card/overlay given resolved style (0=Osiris, 1=Hades, 2=Vape, 3=Rise). */
+    public static float styleRadius(int style) {
+        if (style == 2) return 3.5f;
+        if (style == 3) return 6f;
+        if (style == 1) return 7f;
+        return 8f;
+    }
+
+    /** Primary text color for a Render module given resolved style (0=Osiris, 1=Hades, 2=Vape, 3=Rise). */
+    public static int styleTextPrimary(int style) {
+        if (style == 2) return VAPE_TEXT_PRIMARY;
+        if (style == 3) return RISE_TEXT_PRIMARY;
+        if (style == 1) return ASTOLFO_TEXT_PRIMARY;
+        return TEXT_PRIMARY;
+    }
+
+    /** Accent color for a Render module given resolved style (0=Osiris, 1=Hades, 2=Vape, 3=Rise). */
+    public static int styleAccent(int style, long timeMs, int index) {
+        int base = resolveTargetAccent();
+        return style == 1 ? astolfoGradient(base, timeMs, index) : base;
     }
 
     public static boolean isMinecraftFont() {
@@ -70,6 +152,12 @@ public final class MinimalTheme {
     }
 
     public static int windowBg(boolean glass) {
+        if (isVape()) {
+            return glass ? VAPE_WINDOW_BG_BLUR : VAPE_WINDOW_BG_SOLID;
+        }
+        if (isRise()) {
+            return glass ? RISE_WINDOW_BG_BLUR : RISE_WINDOW_BG_SOLID;
+        }
         if (isAstolfo()) {
             return glass ? ASTOLFO_WINDOW_BG_BLUR : ASTOLFO_WINDOW_BG_SOLID;
         }
@@ -77,18 +165,30 @@ public final class MinimalTheme {
     }
 
     public static int windowBorder() {
+        if (isVape()) return VAPE_WINDOW_BORDER;
+        if (isRise()) return RISE_WINDOW_BORDER;
         return isAstolfo() ? ASTOLFO_WINDOW_BORDER : WINDOW_BORDER;
     }
 
     public static int railBg() {
+        if (isVape()) return VAPE_RAIL_BG;
+        if (isRise()) return RISE_RAIL_BG;
         return isAstolfo() ? ASTOLFO_RAIL_BG : RAIL_BG;
     }
 
     public static int railBorder() {
+        if (isVape()) return VAPE_RAIL_BORDER;
+        if (isRise()) return RISE_RAIL_BORDER;
         return isAstolfo() ? ASTOLFO_RAIL_BORDER : RAIL_BORDER;
     }
 
     public static int cardBg(boolean enabled) {
+        if (isVape()) {
+            return enabled ? VAPE_CARD_BG_ENABLED : VAPE_CARD_BG_DISABLED;
+        }
+        if (isRise()) {
+            return enabled ? RISE_CARD_BG_ENABLED : RISE_CARD_BG_DISABLED;
+        }
         if (isAstolfo()) {
             return enabled ? ASTOLFO_CARD_BG_ENABLED : ASTOLFO_CARD_BG_DISABLED;
         }
@@ -96,38 +196,56 @@ public final class MinimalTheme {
     }
 
     public static int controlBg() {
+        if (isVape()) return VAPE_CONTROL_BG;
+        if (isRise()) return RISE_CONTROL_BG;
         return isAstolfo() ? ASTOLFO_CONTROL_BG : CONTROL_BG;
     }
 
     public static int popoverBg() {
+        if (isVape()) return VAPE_POPOVER_BG;
+        if (isRise()) return RISE_POPOVER_BG;
         return isAstolfo() ? ASTOLFO_POPOVER_BG : POPOVER_BG;
     }
 
     public static int textPrimary() {
+        if (isVape()) return VAPE_TEXT_PRIMARY;
+        if (isRise()) return RISE_TEXT_PRIMARY;
         return isAstolfo() ? ASTOLFO_TEXT_PRIMARY : TEXT_PRIMARY;
     }
 
     public static int textSecondary() {
+        if (isVape()) return VAPE_TEXT_SECONDARY;
+        if (isRise()) return RISE_TEXT_SECONDARY;
         return isAstolfo() ? ASTOLFO_TEXT_SECONDARY : TEXT_SECONDARY;
     }
 
     public static int textDisabled() {
+        if (isVape()) return VAPE_TEXT_DISABLED;
+        if (isRise()) return RISE_TEXT_DISABLED;
         return isAstolfo() ? ASTOLFO_TEXT_DISABLED : TEXT_DISABLED;
     }
 
     public static int iconInactive() {
+        if (isVape()) return VAPE_ICON_INACTIVE;
+        if (isRise()) return RISE_ICON_INACTIVE;
         return isAstolfo() ? ASTOLFO_ICON_INACTIVE : ICON_INACTIVE;
     }
 
     public static float panelRadius() {
+        if (isVape()) return 5f;
+        if (isRise()) return 7f;
         return isAstolfo() ? 10f : 12f;
     }
 
     public static float cardRadius() {
+        if (isVape()) return 4f;
+        if (isRise()) return 6f;
         return isAstolfo() ? 7f : 8f;
     }
 
     public static float controlRadius() {
+        if (isVape()) return 3f;
+        if (isRise()) return 5f;
         return isAstolfo() ? 4f : 6f;
     }
 

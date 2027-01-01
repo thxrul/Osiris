@@ -1,6 +1,6 @@
 # Credits
 
-Osiris V1.0 is made possible thanks to the following projects and libraries:
+Osiris V1.1 is made possible thanks to the following projects and libraries:
 
 ## Bundled Dependencies & Libraries
 - **Minecraft Forge** (`1.8.9-11.15.1.2318`)

@@ -1,6 +1,6 @@
 # Modules Reference
 
-Osiris V1.0 includes **94 modules** organized across the ClickGUI tabs.
+Osiris V1.1 includes **94 modules** organized across the ClickGUI tabs.
 
 ---
 

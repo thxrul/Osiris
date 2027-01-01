@@ -190,6 +190,9 @@ public class Myau {
                     properties.add((Property<?>) obj);
                 }
             }
+            if (!module.isHiddenFromGui() && isVisualStyleModule(module.getName())) {
+                properties.add(module.ensureVisualStyleProperty());
+            }
             propertyManager.properties.put(module, properties);
             EventManager.register(module);
         }
@@ -229,6 +232,20 @@ public class Myau {
         if (Display.isCreated()) {
             Display.setTitle(getDisplayTitle());
         }
+    }
+
+    private static boolean isVisualStyleModule(String name) {
+        if (name == null) return false;
+        String n = name.toLowerCase(java.util.Locale.ROOT);
+        return n.equals("armorhud")
+                || n.equals("crosshair")
+                || n.equals("fpscounter")
+                || n.equals("hotbar")
+                || n.equals("hud")
+                || n.equals("inventoryhud")
+                || n.equals("keystrokes")
+                || n.equals("notifications")
+                || n.equals("potionhud");
     }
 
     private void registerClientAnticheat() {

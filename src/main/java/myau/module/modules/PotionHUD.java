@@ -99,9 +99,10 @@ public class PotionHUD extends Module {
                 maxW = w;
             }
         }
-        boolean astolfo = MinimalTheme.isAstolfo();
-        float headerH = astolfo ? 18f : 0f;
-        float totalH = headerH + labels.size() * rowH + (labels.size() - 1) * rowGap + (astolfo ? 8f : 0f);
+        int style = this.getResolvedVisualStyle();
+        boolean unifiedCard = (style != 0);
+        float headerH = unifiedCard ? 18f : 0f;
+        float totalH = headerH + labels.size() * rowH + (labels.size() - 1) * rowGap + (unifiedCard ? 8f : 0f);
 
         HudLayoutManager.ElementState state = HudLayoutManager.get(this.getName(), 10f, 118f);
         float scale = HUD.getUiScale() * state.scale;
@@ -114,12 +115,14 @@ public class PotionHUD extends Module {
 
             long ms = System.currentTimeMillis();
             float y = 0f;
-            if (astolfo) {
-                int headCol = MinimalTheme.astolfoGradient(accent, ms, 0);
-                MinimalRenderer.drawRoundedRectBorder(0f, 0f, maxW, totalH, 6.0f, 0.85f,
-                        0xDC000000, MinimalTheme.withAlpha(headCol, 0.35f));
+            float rad = MinimalTheme.styleRadius(style);
+            if (unifiedCard) {
+                int headCol = style == 1 ? MinimalTheme.astolfoGradient(accent, ms, 0) : accent;
+                int cardBg = MinimalTheme.styleCardBg(style, false);
+                int cardBorder = MinimalTheme.styleBorder(style, headCol, style != 3);
+                MinimalRenderer.drawRoundedRectBorder(0f, 0f, maxW, totalH, rad, 0.85f, cardBg, cardBorder);
                 MinimalRenderer.drawCircle(9.5f, 9f, 2.8f, headCol);
-                MinimalTheme.drawText(smallFont, "Potions", 16f, 9f - MinimalTheme.textHeight(smallFont) * 0.5f + 0.5f, MinimalTheme.textPrimary());
+                MinimalTheme.drawText(smallFont, "Potions", 16f, 9f - MinimalTheme.textHeight(smallFont) * 0.5f + 0.5f, MinimalTheme.styleTextPrimary(style));
                 MinimalRenderer.drawRoundedRect(6f, 17f, maxW - 12f, 0.75f, 0.35f, 0x24FFFFFF);
                 y = headerH + 4f;
             }
@@ -133,7 +136,7 @@ public class PotionHUD extends Module {
                         ? MinimalTheme.withAlpha(0xFFFF5555, 0.45f + 0.35f * (float) (0.5 + 0.5 * Math.sin(ms / 180.0)))
                         : MinimalTheme.withAlpha(MinimalTheme.blend(MinimalTheme.WINDOW_BORDER, potColor, 0.4f), 0.65f);
 
-                if (!astolfo) {
+                if (!unifiedCard) {
                     MinimalRenderer.drawRoundedRectBorder(0f, y, maxW, rowH, 6.5f, 1f, 0xCC101017, borderCol);
                     // Left colored status strip matching potion color.
                     MinimalRenderer.drawRoundedRect(2.5f, y + 4.5f, 2.5f, rowH - 9f, 1.25f, potColor);
@@ -165,7 +168,7 @@ public class PotionHUD extends Module {
                 float pillH = 13f;
                 float pillX = maxW - pillW - 5f;
                 float pillY = y + (rowH - pillH) * 0.5f;
-                if (astolfo) {
+                if (unifiedCard) {
                     int timeCol = lowTime ? 0xFFFF7A7A : 0xFFA0A0A5;
                     MinimalTheme.drawText(smallFont, duration, pillX + (pillW - dw) * 0.5f, pillY + (pillH - dh) * 0.5f + 0.5f, timeCol);
                 } else {

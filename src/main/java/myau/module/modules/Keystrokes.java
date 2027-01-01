@@ -206,19 +206,20 @@ public class Keystrokes extends Module {
 
     private void drawKeyCap(float x, float y, float w, float h, String label,
                             float pressAnim, int accent, FontRenderer bodyFont, boolean highlightText) {
-        boolean astolfo = MinimalTheme.isAstolfo();
-        int effAccent = astolfo ? MinimalTheme.astolfoGradient(accent, System.currentTimeMillis(), 0) : accent;
-        int idleBg = astolfo ? 0xDC0A0A0E : 0xC2101017;
-        int idleBorder = astolfo ? 0x2AFFFFFF : 0x1CFFFFFF;
-        int bg = MinimalTheme.blend(idleBg, MinimalTheme.withAlpha(effAccent, astolfo ? 0.28f : 0.34f), pressAnim);
+        int style = this.getResolvedVisualStyle();
+        int effAccent = style == 1 ? MinimalTheme.astolfoGradient(accent, System.currentTimeMillis(), 0) : accent;
+        int idleBg = MinimalTheme.styleCardBg(style, false);
+        int idleBorder = MinimalTheme.styleBorder(style, effAccent, false);
+        float rad = MinimalTheme.styleRadius(style);
+        int bg = MinimalTheme.blend(idleBg, MinimalTheme.withAlpha(effAccent, style == 0 ? 0.34f : 0.28f), pressAnim);
         int border = MinimalTheme.blend(idleBorder, MinimalTheme.withAlpha(effAccent, 0.85f), pressAnim);
-        if (pressAnim > 0.03f && !astolfo) {
-            MinimalRenderer.drawGlowCard(x, y, w, h, 5.5f, bg, effAccent, pressAnim * 0.7f, w * 0.5f, h * 0.5f);
+        if (pressAnim > 0.03f && style == 0) {
+            MinimalRenderer.drawGlowCard(x, y, w, h, rad, bg, effAccent, pressAnim * 0.7f, w * 0.5f, h * 0.5f);
         } else {
-            MinimalRenderer.drawRoundedRectBorder(x, y, w, h, 5.5f, astolfo ? 0.85f : 1f, bg, border);
+            MinimalRenderer.drawRoundedRectBorder(x, y, w, h, rad, style == 0 ? 1f : 0.85f, bg, border);
         }
 
-        int baseCol = highlightText ? MinimalTheme.lighten(effAccent, 0.35f) : MinimalTheme.textSecondary();
+        int baseCol = highlightText ? MinimalTheme.lighten(effAccent, 0.35f) : MinimalTheme.styleTextPrimary(style);
         int textCol = MinimalTheme.blend(baseCol, 0xFFFFFFFF, pressAnim);
         float lw = MinimalTheme.textWidth(bodyFont, label);
         float lh = MinimalTheme.textHeight(bodyFont);
@@ -226,16 +227,17 @@ public class Keystrokes extends Module {
     }
 
     private void drawSpaceBar(float x, float y, float w, float h, float pressAnim, int accent) {
-        boolean astolfo = MinimalTheme.isAstolfo();
-        int effAccent = astolfo ? MinimalTheme.astolfoGradient(accent, System.currentTimeMillis(), 0) : accent;
-        int idleBg = astolfo ? 0xDC0A0A0E : 0xC2101017;
-        int idleBorder = astolfo ? 0x2AFFFFFF : 0x1CFFFFFF;
-        int bg = MinimalTheme.blend(idleBg, MinimalTheme.withAlpha(effAccent, astolfo ? 0.28f : 0.34f), pressAnim);
+        int style = this.getResolvedVisualStyle();
+        int effAccent = style == 1 ? MinimalTheme.astolfoGradient(accent, System.currentTimeMillis(), 0) : accent;
+        int idleBg = MinimalTheme.styleCardBg(style, false);
+        int idleBorder = MinimalTheme.styleBorder(style, effAccent, false);
+        float rad = MinimalTheme.styleRadius(style);
+        int bg = MinimalTheme.blend(idleBg, MinimalTheme.withAlpha(effAccent, style == 0 ? 0.34f : 0.28f), pressAnim);
         int border = MinimalTheme.blend(idleBorder, MinimalTheme.withAlpha(effAccent, 0.85f), pressAnim);
-        if (pressAnim > 0.03f && !astolfo) {
-            MinimalRenderer.drawGlowCard(x, y, w, h, 5.5f, bg, effAccent, pressAnim * 0.7f, w * 0.5f, h * 0.5f);
+        if (pressAnim > 0.03f && style == 0) {
+            MinimalRenderer.drawGlowCard(x, y, w, h, rad, bg, effAccent, pressAnim * 0.7f, w * 0.5f, h * 0.5f);
         } else {
-            MinimalRenderer.drawRoundedRectBorder(x, y, w, h, 5.5f, astolfo ? 0.85f : 1f, bg, border);
+            MinimalRenderer.drawRoundedRectBorder(x, y, w, h, rad, style == 0 ? 1f : 0.85f, bg, border);
         }
         float barW = w * 0.48f;
         float barH = 1.8f;

@@ -144,7 +144,18 @@ public class MinimalModuleCard {
             baseColor = MinimalTheme.blend(baseColor, MinimalTheme.lighten(baseColor, 0.08f), hoverAnim * 0.4f);
         }
         float cardR = MinimalTheme.cardRadius();
-        if (MinimalTheme.isAstolfo()) {
+        if (MinimalTheme.isVape()) {
+            int borderCol = MinimalTheme.blend(MinimalTheme.VAPE_WINDOW_BORDER, MinimalTheme.withAlpha(accentRgb, 0.75f), mix);
+            MinimalRenderer.drawRoundedRectBorder(x, y, w, h, cardR, 0.8f, baseColor, borderCol);
+            if (mix > 0.02f) {
+                MinimalRenderer.drawRoundedRect(x + 6f, y + 1f, Math.max(0f, w - 12f), 1.5f, 0.75f,
+                        MinimalTheme.withAlpha(accentRgb, mix * 0.88f));
+            }
+        } else if (MinimalTheme.isRise()) {
+            int riseTint = MinimalTheme.blend(baseColor, MinimalTheme.withAlpha(accentRgb, 0.14f), mix * 0.65f);
+            int borderCol = MinimalTheme.blend(0x16FFFFFF, MinimalTheme.withAlpha(accentRgb, 0.48f), mix);
+            MinimalRenderer.drawRoundedRectBorder(x, y, w, h, cardR, 0.85f, riseTint, borderCol);
+        } else if (MinimalTheme.isAstolfo()) {
             int borderCol = MinimalTheme.blend(0x1CFFFFFF, MinimalTheme.withAlpha(accentRgb, 0.55f), mix);
             MinimalRenderer.drawRoundedRectBorder(x, y, w, h, cardR, 0.85f, baseColor, borderCol);
             if (mix > 0.02f) {

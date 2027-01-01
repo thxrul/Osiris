@@ -39,18 +39,18 @@ public class InventoryHUD extends Module {
         float scale = HUD.getUiScale() * state.scale;
         state.recordBounds(state.x, state.y, w * scale, h * scale);
 
-        int accent = MinimalTheme.isAstolfo()
-                ? MinimalTheme.astolfoGradient(MinimalTheme.resolveTargetAccent(), System.currentTimeMillis(), 0)
-                : MinimalTheme.resolveTargetAccent();
+        int style = this.getResolvedVisualStyle();
+        int accent = MinimalTheme.styleAccent(style, System.currentTimeMillis(), 0);
 
         GlStateManager.pushMatrix();
         try {
             GlStateManager.translate(state.x, state.y, 0f);
             GlStateManager.scale(scale, scale, 1f);
 
-            int bg = MinimalTheme.isAstolfo() ? 0xDC0A0A0E : 0xCC101017;
-            int border = MinimalTheme.isAstolfo() ? MinimalTheme.withAlpha(accent, 0.35f) : MinimalTheme.WINDOW_BORDER;
-            MinimalRenderer.drawRoundedRectBorder(0f, 0f, w, h, 6f, 0.85f, bg, border);
+            int bg = MinimalTheme.styleCardBg(style, false);
+            int border = MinimalTheme.styleBorder(style, accent, style != 0);
+            float rad = MinimalTheme.styleRadius(style);
+            MinimalRenderer.drawRoundedRectBorder(0f, 0f, w, h, rad, 0.85f, bg, border);
 
             // Subtle slot grid dividers.
             for (int r = 1; r < 3; r++) {

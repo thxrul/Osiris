@@ -39,6 +39,9 @@ public class ClickGUIModule extends Module {
             "Tenacity",
             "Tenacity Bold",
             "SF Pro",
+            "Proxima",
+            "Proxima Bold",
+            "Poppins",
             "MSDF Regular",
             "MSDF Medium",
             "MSDF Semibold",
@@ -54,6 +57,9 @@ public class ClickGUIModule extends Module {
             "tenacity.ttf",
             "tenacity-bold.ttf",
             "San-Francisco-Pro-Fonts.ttf",
+            "proxima.ttf",
+            "proximabd.ttf",
+            "poppins_rg.ttf",
             "msdf:regular",
             "msdf:medium",
             "msdf:semibold",
@@ -63,7 +69,7 @@ public class ClickGUIModule extends Module {
             null
     };
 
-    public ModeProperty uiTheme = new ModeProperty("UI Theme", 0, new String[]{"Osiris", "Hades"});
+    public ModeProperty uiTheme = new ModeProperty("UI Theme", 0, new String[]{"Osiris", "Hades", "Vape", "Rise"});
     public ModeProperty font = new ModeProperty("Font", 0, FONT_NAMES);
     public ModeProperty accentColor = new ModeProperty("Color", 0, COLOR_NAMES);
     public ModeProperty accentMode = new ModeProperty("Accent Mode", 0, new String[]{"Preset", "Custom", "Rainbow"});
@@ -78,6 +84,14 @@ public class ClickGUIModule extends Module {
 
     public boolean isAstolfoVisuals() {
         return this.uiTheme.getValue() == 1;
+    }
+
+    public boolean isVapeVisuals() {
+        return this.uiTheme.getValue() == 2;
+    }
+
+    public boolean isRiseVisuals() {
+        return this.uiTheme.getValue() == 3;
     }
 
     public int getFontIndex() {
@@ -156,10 +170,18 @@ public class ClickGUIModule extends Module {
     }
 
     private boolean isClickGuiScreen(GuiScreen screen) {
-        return screen instanceof MinimalClickGui;
+        return screen instanceof MinimalClickGui
+                || screen instanceof myau.ui.impl.clickgui.minimal.VapeClickGui
+                || screen instanceof myau.ui.impl.clickgui.minimal.RiseClickGui;
     }
 
     public GuiScreen getSelectedGui() {
+        if (isVapeVisuals()) {
+            return myau.ui.impl.clickgui.minimal.VapeClickGui.getInstance();
+        }
+        if (isRiseVisuals()) {
+            return myau.ui.impl.clickgui.minimal.RiseClickGui.getInstance();
+        }
         return MinimalClickGui.getInstance();
     }
 

@@ -327,6 +327,42 @@ public class FeatureOverhaulTest {
     }
 
     @Test
+    public void bedEspDetectsWeakSidesWhenOneFaceHasObsidianOverTwoWoodLayers() {
+        BlockPos head = new BlockPos(0, 64, 0);
+        BlockPos foot = new BlockPos(0, 64, 1);
+        BedESP.BlockInfo wood = BedESP.BlockInfo.of("Wood", 2, 0xB8874D);
+        BedESP.BlockInfo obsidian = BedESP.BlockInfo.of("Obsidian", 5, 0xAA00AA);
+
+        Map<BlockPos, BedESP.BlockInfo> blocks = new HashMap<>();
+        for (EnumFacing dir : new EnumFacing[]{EnumFacing.UP, EnumFacing.NORTH, EnumFacing.SOUTH, EnumFacing.EAST, EnumFacing.WEST}) {
+            for (BlockPos origin : new BlockPos[]{head, foot}) {
+                if (origin.offset(dir).equals(origin.equals(head) ? foot : head)) continue;
+                blocks.put(origin.offset(dir, 1), wood);
+                blocks.put(origin.offset(dir, 2), wood);
+            }
+        }
+        // Replace ONE face's outer wood block on EAST with obsidian
+        blocks.put(head.offset(EnumFacing.EAST, 2), obsidian);
+
+        // Multi-tool profile (diamond pick + gold eff pick + diamond axe + shears)
+        BedESP.ToolProfile multiTool = new BedESP.ToolProfile(3, 38.0F, 8.0F, 8.0F, 5.0F, 1.0F);
+        BedESP.DefenseSummary summary = BedESP.analyzeDefense(
+                head, foot, (x, y, z) -> blocks.getOrDefault(new BlockPos(x, y, z), BedESP.BlockInfo.air()), multiTool);
+
+        assertTrue(summary.uniqueBlocks.contains("Wood"));
+        assertTrue(summary.uniqueBlocks.contains("Obsidian"));
+        assertTrue("Weaker wood sides should be detected when one face has obsidian", !summary.weakSides.isEmpty());
+        assertTrue(summary.sides.get(EnumFacing.WEST).weak);
+        assertTrue(summary.sides.get(EnumFacing.UP).weak);
+
+        // Single tool profile (iron axe only)
+        BedESP.ToolProfile singleTool = new BedESP.ToolProfile(-1, 1.0F, 6.0F, 1.0F, 1.0F);
+        BedESP.DefenseSummary singleSummary = BedESP.analyzeDefense(
+                head, foot, (x, y, z) -> blocks.getOrDefault(new BlockPos(x, y, z), BedESP.BlockInfo.air()), singleTool);
+        assertTrue("Weaker wood sides should also be detected with a single tool", !singleSummary.weakSides.isEmpty());
+    }
+
+    @Test
     public void dummyPlayerRecognizesOnlyItsEntityIdAndMapsToMiscTab() {
         DummyPlayer dummyPlayer = new DummyPlayer();
         assertEquals("DummyPlayer", dummyPlayer.getName());

@@ -248,6 +248,11 @@ public class MinimalClickGui extends GuiScreen {
 
         visualScale = 0.96f + openProgress * 0.04f;
         int targetAcc = MinimalTheme.resolveTargetAccent();
+        ClickGUIModule activeGui = MinimalTheme.guiModule();
+        if (activeGui != null && (activeGui.isVapeVisuals() || activeGui.isRiseVisuals())) {
+            activeGui.openSelectedGui();
+            return;
+        }
         boolean astolfo = MinimalTheme.isAstolfo();
         if (astolfo) {
             targetAcc = MinimalTheme.astolfoGradient(targetAcc, System.currentTimeMillis(), 0);
@@ -293,26 +298,39 @@ public class MinimalClickGui extends GuiScreen {
             MinimalRenderer.drawRoundedRectBorder(windowX, windowY, WINDOW_W, WINDOW_H, winR, 1f,
                     windowBg, MinimalTheme.windowBorder());
 
+            boolean labeledSidebar = MinimalTheme.hasLabeledSidebar();
+            boolean isVape = MinimalTheme.isVape();
+            boolean isRise = MinimalTheme.isRise();
             float rw = railW();
             float railLeft = windowX + RAIL_X;
             float railTop = windowY + RAIL_Y;
-            // Inset left navigation rail (compact icon rail in Osiris, labeled sidebar in AstolfoVisuals).
-            MinimalRenderer.drawRoundedRectBorder(railLeft, railTop, rw, RAIL_H, astolfo ? 7f : RAIL_R, 1f,
+            float railRadius = isVape ? 4f : isRise ? 6f : astolfo ? 7f : RAIL_R;
+            // Inset left navigation rail (compact icon rail in Osiris, labeled sidebar in Hades/Vape/Rise).
+            MinimalRenderer.drawRoundedRectBorder(railLeft, railTop, rw, RAIL_H, railRadius, 1f,
                     MinimalTheme.railBg(), MinimalTheme.railBorder());
 
             float rcx = railCenterX();
-            if (astolfo) {
+            if (labeledSidebar) {
                 FontRenderer titleF = MinimalTheme.titleFont();
                 FontRenderer bodyF = MinimalTheme.bodyFont();
                 MinimalIcons.drawLogoMonogram(railLeft + 24f, railTop + LOGO_Y_OFFSET, LOGO_SIZE * 0.92f, accentAnim);
                 MinimalTheme.drawText(titleF, "Osiris", railLeft + 44f, railTop + LOGO_Y_OFFSET - MinimalTheme.textHeight(titleF) * 0.5f, MinimalTheme.textPrimary());
                 MinimalRenderer.drawRoundedRect(railLeft + 12f, railTop + 46f, rw - 24f, 1f, 0.5f, MinimalTheme.railBorder());
 
-                // Smooth animated sliding active-tab pill.
+                // Smooth animated sliding active-tab pill styled per theme.
                 float pillH = 26f;
-                MinimalRenderer.drawRoundedRectBorder(railLeft + 8f, animatedTabPillY - pillH * 0.5f, rw - 16f, pillH, 5.5f, 0.9f,
-                        MinimalTheme.withAlpha(accentAnim, 0.16f), MinimalTheme.withAlpha(accentAnim, 0.52f));
-                MinimalRenderer.drawRoundedRect(railLeft + 9f, animatedTabPillY - 7f, 2f, 14f, 1f, accentAnim);
+                if (isVape) {
+                    MinimalRenderer.drawRoundedRectBorder(railLeft + 8f, animatedTabPillY - pillH * 0.5f, rw - 16f, pillH, 3.5f, 0.85f,
+                            MinimalTheme.VAPE_CARD_BG_ENABLED, MinimalTheme.withAlpha(accentAnim, 0.65f));
+                    MinimalRenderer.drawRoundedRect(railLeft + 9f, animatedTabPillY - 6f, 2f, 12f, 1f, accentAnim);
+                } else if (isRise) {
+                    MinimalRenderer.drawRoundedRectBorder(railLeft + 8f, animatedTabPillY - pillH * 0.5f, rw - 16f, pillH, 6f, 0.85f,
+                            MinimalTheme.withAlpha(accentAnim, 0.20f), MinimalTheme.withAlpha(accentAnim, 0.40f));
+                } else {
+                    MinimalRenderer.drawRoundedRectBorder(railLeft + 8f, animatedTabPillY - pillH * 0.5f, rw - 16f, pillH, 5.5f, 0.9f,
+                            MinimalTheme.withAlpha(accentAnim, 0.16f), MinimalTheme.withAlpha(accentAnim, 0.52f));
+                    MinimalRenderer.drawRoundedRect(railLeft + 9f, animatedTabPillY - 7f, 2f, 14f, 1f, accentAnim);
+                }
 
                 for (int i = 0; i < TABS.length; i++) {
                     float cy = categoryCenterY(i);
@@ -402,6 +420,9 @@ public class MinimalClickGui extends GuiScreen {
 
             drawSectionHeader();
             drawSearchBar(popoverBlocking ? -9999f : mx, popoverBlocking ? -9999f : my);
+            if (isRenderBarVisible()) {
+                drawRenderStyleBar(popoverBlocking ? -9999f : mx, popoverBlocking ? -9999f : my);
+            }
 
             float vx = contentX();
             float vy = viewportY();
@@ -718,9 +739,9 @@ public class MinimalClickGui extends GuiScreen {
         searchFocused = false;
 
         float rcx = railCenterX();
-        float railHitW = MinimalTheme.isAstolfo() ? railW() - 16f : CAT_HIT_W;
-        float utilHitW = MinimalTheme.isAstolfo() ? railW() - 16f : ORB_HIT_SIZE;
-        float avHitW = MinimalTheme.isAstolfo() ? railW() - 16f : AVATAR_HIT_SIZE;
+        float railHitW = MinimalTheme.hasLabeledSidebar() ? railW() - 16f : CAT_HIT_W;
+        float utilHitW = MinimalTheme.hasLabeledSidebar() ? railW() - 16f : ORB_HIT_SIZE;
+        float avHitW = MinimalTheme.hasLabeledSidebar() ? railW() - 16f : AVATAR_HIT_SIZE;
         if (button == 0) {
             for (int i = 0; i < TABS.length; i++) {
                 float cy = categoryCenterY(i);
@@ -760,6 +781,10 @@ public class MinimalClickGui extends GuiScreen {
                 clearCardFocusExcept(null);
                 openingSubScreen = true;
                 this.mc.displayGuiScreen(new OsirisConfigMenu(this));
+                return;
+            }
+
+            if (isRenderBarVisible() && handleRenderStyleBarClick(mx, my)) {
                 return;
             }
         }
@@ -1002,11 +1027,16 @@ public class MinimalClickGui extends GuiScreen {
     }
 
     private float railW() {
+        if (MinimalTheme.isVape()) return 122f;
+        if (MinimalTheme.isRise()) return 128f;
         return MinimalTheme.isAstolfo() ? 138f : RAIL_W;
     }
 
     private float contentW() {
-        return MinimalTheme.isAstolfo() ? (WINDOW_W - 172f) : CONTENT_W;
+        if (MinimalTheme.hasLabeledSidebar()) {
+            return WINDOW_W - (railW() + 34f);
+        }
+        return CONTENT_W;
     }
 
     private float colW() {
@@ -1034,19 +1064,129 @@ public class MinimalClickGui extends GuiScreen {
     }
 
     private float contentX() {
-        return windowX + (MinimalTheme.isAstolfo() ? 160f : CONTENT_X);
+        return windowX + (MinimalTheme.hasLabeledSidebar() ? (RAIL_X + railW() + 12f) : CONTENT_X);
     }
 
     private float contentY() {
         return windowY + CONTENT_Y;
     }
 
+    private static final float RENDER_BAR_H = 22f;
+    private static final float RENDER_BAR_GAP = 6f;
+    private static final String[] RENDER_BAR_LABELS = {"Follow GUI", "Client", "Vape", "Rise", "Custom"};
+    private static final int[] RENDER_BAR_VALUES = {0, 1, 3, 4, -1}; // 0=Follow GUI, 1=Client (Osiris/Hades), 3=Vape, 4=Rise, -1=Custom
+
+    private boolean isRenderBarVisible() {
+        return "Render".equalsIgnoreCase(activeTab) && searchText.trim().isEmpty();
+    }
+
+    private int detectGlobalRenderStyle() {
+        List<Module> renderModules = ModuleCatalog.modules("Render");
+        int seen = -2;
+        for (Module m : renderModules) {
+            if (m == null || m.isHiddenFromGui()) continue;
+            myau.property.properties.ModeProperty prop = m.getVisualStyleProperty();
+            if (prop == null) continue;
+            int val = prop.getValue();
+            if (seen == -2) {
+                seen = val;
+            } else if (seen != val) {
+                return -1; // Custom (mixed)
+            }
+        }
+        if (seen == 0) return 0; // Follow GUI
+        if (seen == 1 || seen == 2) return 1; // Client (Osiris or Hades)
+        if (seen == 3) return 3; // Vape
+        if (seen == 4) return 4; // Rise
+        return -1; // Custom (mixed)
+    }
+
+    private void drawRenderStyleBar(float mx, float my) {
+        float bx = contentX();
+        float by = contentY() + HEADER_OFFSET;
+        float bw = contentW();
+        MinimalRenderer.drawRoundedRectBorder(
+                bx, by, bw, RENDER_BAR_H, MinimalTheme.controlRadius(), 0.9f,
+                MinimalTheme.withAlpha(MinimalTheme.controlBg(), 0.85f),
+                MinimalTheme.railBorder()
+        );
+
+        FontRenderer small = MinimalTheme.smallFont();
+        String label = "Render Style";
+        float labelH = MinimalTheme.textHeight(small);
+        MinimalTheme.drawText(small, label, bx + 8f, by + (RENDER_BAR_H - labelH) * 0.5f + 0.5f, MinimalTheme.textSecondary());
+
+        int current = detectGlobalRenderStyle();
+        float right = bx + bw - 4f;
+        float pillH = RENDER_BAR_H - 6f;
+        float pillY = by + 3f;
+        float gap = 3.5f;
+
+        for (int i = RENDER_BAR_LABELS.length - 1; i >= 0; i--) {
+            String txt = RENDER_BAR_LABELS[i];
+            float pillW = Math.max(34f, MinimalTheme.textWidth(small, txt) + 10f);
+            float pillX = right - pillW;
+            boolean active = (current == RENDER_BAR_VALUES[i]);
+            boolean hover = over(mx, my, pillX, pillY, pillW, pillH);
+
+            int bg = active
+                    ? MinimalTheme.withAlpha(accentAnim, 0.22f)
+                    : hover ? MinimalTheme.withAlpha(MinimalTheme.textPrimary(), 0.08f) : MinimalTheme.cardBg(false);
+            int border = active
+                    ? MinimalTheme.withAlpha(accentAnim, 0.70f)
+                    : MinimalTheme.railBorder();
+            int fg = active ? MinimalTheme.textPrimary() : hover ? MinimalTheme.textPrimary() : MinimalTheme.textSecondary();
+
+            MinimalRenderer.drawRoundedRectBorder(pillX, pillY, pillW, pillH, 3.5f, 0.8f, bg, border);
+            float tw = MinimalTheme.textWidth(small, txt);
+            MinimalTheme.drawText(small, txt, pillX + (pillW - tw) * 0.5f, pillY + (pillH - labelH) * 0.5f + 0.5f, fg);
+            right = pillX - gap;
+        }
+    }
+
+    private boolean handleRenderStyleBarClick(float mx, float my) {
+        float bx = contentX();
+        float by = contentY() + HEADER_OFFSET;
+        float bw = contentW();
+        if (!over(mx, my, bx, by, bw, RENDER_BAR_H)) {
+            return false;
+        }
+        FontRenderer small = MinimalTheme.smallFont();
+        float right = bx + bw - 4f;
+        float pillH = RENDER_BAR_H - 6f;
+        float pillY = by + 3f;
+        float gap = 3.5f;
+
+        for (int i = RENDER_BAR_LABELS.length - 1; i >= 0; i--) {
+            String txt = RENDER_BAR_LABELS[i];
+            float pillW = Math.max(34f, MinimalTheme.textWidth(small, txt) + 10f);
+            float pillX = right - pillW;
+            if (over(mx, my, pillX, pillY, pillW, pillH)) {
+                int target = RENDER_BAR_VALUES[i];
+                if (target >= 0) {
+                    int applied = (target == 1) ? (MinimalTheme.isAstolfo() ? 2 : 1) : target;
+                    for (Module m : ModuleCatalog.modules("Render")) {
+                        if (m == null || m.isHiddenFromGui()) continue;
+                        myau.property.properties.ModeProperty prop = m.getVisualStyleProperty();
+                        if (prop != null) {
+                            prop.setValue(applied);
+                        }
+                    }
+                }
+                myau.util.AstolfoSoundPlayer.playCategorySwitch();
+                return true;
+            }
+            right = pillX - gap;
+        }
+        return true;
+    }
+
     private float viewportY() {
-        return contentY() + HEADER_OFFSET;
+        return contentY() + HEADER_OFFSET + (isRenderBarVisible() ? (RENDER_BAR_H + RENDER_BAR_GAP) : 0f);
     }
 
     private float viewportH() {
-        return CONTENT_H - HEADER_OFFSET;
+        return CONTENT_H - HEADER_OFFSET - (isRenderBarVisible() ? (RENDER_BAR_H + RENDER_BAR_GAP) : 0f);
     }
 
     private float maxScroll() {

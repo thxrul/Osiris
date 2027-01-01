@@ -2,9 +2,9 @@
   <img src="../osiris_icon.svg" alt="Osiris Icon" width="96" height="96" />
 </p>
 
-# Osiris V1.0 Wiki
+# Osiris V1.1 Wiki
 
-Welcome to the official documentation for **Osiris V1.0** — a lightweight Minecraft 1.8.9 Forge client designed to be clean, fast, and easy to customize.
+Welcome to the official documentation for **Osiris V1.1** — a lightweight Minecraft 1.8.9 Forge client designed to be clean, fast, and easy to customize.
 
 ## Pages
 
@@ -15,7 +15,7 @@ Welcome to the official documentation for **Osiris V1.0** — a lightweight Mine
 
 ## Quick Start for Beginners
 
-1. Put `Osiris-V1.0.jar` in your `.minecraft/mods/` folder and launch **Forge 1.8.9**.
+1. Put `Osiris-V1.1.jar` in your `.minecraft/mods/` folder and launch **Forge 1.8.9**.
 2. On the title screen, use the **bottom-right toggle** if you want to switch from **Vanilla** to the **Osiris** main menu.
 3. Join a world or server and press **Right Shift** to open the ClickGUI.
 4. **Left-click** a module card to toggle it on/off, **right-click** to expand its options, and **hover** over any module or option to read its description.

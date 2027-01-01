@@ -100,17 +100,23 @@ public class BedESP extends Module {
         public final float axeSpeed;
         public final float shearsSpeed;
         public final float hasteMultiplier;
+        public final float obsidianPickSpeed;
 
         public ToolProfile(int pickaxeHarvestLevel, float pickaxeSpeed, float axeSpeed, float shearsSpeed, float hasteMultiplier) {
+            this(pickaxeHarvestLevel, pickaxeSpeed, pickaxeSpeed, axeSpeed, shearsSpeed, hasteMultiplier);
+        }
+
+        public ToolProfile(int pickaxeHarvestLevel, float pickaxeSpeed, float obsidianPickSpeed, float axeSpeed, float shearsSpeed, float hasteMultiplier) {
             this.pickaxeHarvestLevel = pickaxeHarvestLevel;
             this.pickaxeSpeed = Math.max(1.0F, pickaxeSpeed);
+            this.obsidianPickSpeed = Math.max(1.0F, obsidianPickSpeed);
             this.axeSpeed = Math.max(1.0F, axeSpeed);
             this.shearsSpeed = Math.max(1.0F, shearsSpeed);
             this.hasteMultiplier = Math.max(1.0F, hasteMultiplier);
         }
 
         public static ToolProfile defaultHand() {
-            return new ToolProfile(-1, 1.0F, 1.0F, 1.0F, 1.0F);
+            return new ToolProfile(-1, 1.0F, 1.0F, 1.0F, 1.0F, 1.0F);
         }
 
         public static ToolProfile fromPlayer() {
@@ -119,6 +125,7 @@ public class BedESP extends Module {
             }
             int bestPickLevel = -1;
             float bestPickSpeed = 1.0F;
+            float bestObsidianPickSpeed = 1.0F;
             float bestAxeSpeed = 1.0F;
             float bestShearsSpeed = 1.0F;
 
@@ -136,9 +143,14 @@ public class BedESP extends Module {
                         ItemPickaxe pick = (ItemPickaxe) item;
                         int level = pick.getToolMaterial().getHarvestLevel();
                         float speed = pick.getToolMaterial().getEfficiencyOnProperMaterial() + effBonus;
-                        if (level > bestPickLevel || (level == bestPickLevel && speed > bestPickSpeed)) {
+                        if (level > bestPickLevel) {
                             bestPickLevel = level;
+                        }
+                        if (speed > bestPickSpeed) {
                             bestPickSpeed = speed;
+                        }
+                        if (level >= 3 && speed > bestObsidianPickSpeed) {
+                            bestObsidianPickSpeed = speed;
                         }
                     } else if (item instanceof ItemAxe) {
                         float speed = ((ItemTool) item).getToolMaterial().getEfficiencyOnProperMaterial() + effBonus;
@@ -154,12 +166,16 @@ public class BedESP extends Module {
                 }
             }
 
+            if (bestPickLevel < 3) {
+                bestObsidianPickSpeed = bestPickSpeed;
+            }
+
             float haste = 1.0F;
             PotionEffect hasteEffect = mc.thePlayer.getActivePotionEffect(Potion.digSpeed);
             if (hasteEffect != null) {
                 haste = 1.0F + (hasteEffect.getAmplifier() + 1) * 0.2F;
             }
-            return new ToolProfile(bestPickLevel, bestPickSpeed, bestAxeSpeed, bestShearsSpeed, haste);
+            return new ToolProfile(bestPickLevel, bestPickSpeed, bestObsidianPickSpeed, bestAxeSpeed, bestShearsSpeed, haste);
         }
 
         public float estimateBreakSeconds(BlockInfo info) {
@@ -172,7 +188,7 @@ public class BedESP extends Module {
 
             if (key.contains("obsidian")) {
                 canHarvest = this.pickaxeHarvestLevel >= 3;
-                speed = this.pickaxeSpeed;
+                speed = canHarvest ? this.obsidianPickSpeed : this.pickaxeSpeed;
             } else if (key.contains("end stone") || key.contains("stone") || key.contains("clay") || key.contains("brick") || key.contains("terracotta")) {
                 canHarvest = this.pickaxeHarvestLevel >= 0;
                 speed = this.pickaxeSpeed;
@@ -201,6 +217,7 @@ public class BedESP extends Module {
         int signatureHash() {
             int h = pickaxeHarvestLevel;
             h = 31 * h + Float.floatToIntBits(pickaxeSpeed);
+            h = 31 * h + Float.floatToIntBits(obsidianPickSpeed);
             h = 31 * h + Float.floatToIntBits(axeSpeed);
             h = 31 * h + Float.floatToIntBits(shearsSpeed);
             h = 31 * h + Float.floatToIntBits(hasteMultiplier);
@@ -568,6 +585,9 @@ public class BedESP extends Module {
                 if (faceLayers == 0) {
                     raw.openSlots.add(origin.offset(dir));
                 }
+                // Track strongest individual ray so even a single fortified block (e.g. 1 obsidian
+                // on one face of a bed side) reveals weaker wood faces/sides as weak entry points.
+                maxBreakSeconds = Math.max(maxBreakSeconds, faceBreakSec);
                 if (faceBreakSec < raw.minBreakSeconds
                         || (Math.abs(faceBreakSec - raw.minBreakSeconds) < 0.001F && faceLayers < raw.minLayers)) {
                     raw.minBreakSeconds = faceBreakSec;
@@ -583,7 +603,6 @@ public class BedESP extends Module {
                 raw.minStrength = 0;
                 raw.minBreakSeconds = 0.0F;
             }
-            maxBreakSeconds = Math.max(maxBreakSeconds, raw.minBreakSeconds);
             globalMinBreak = Math.min(globalMinBreak, raw.minBreakSeconds);
             rawSides.add(raw);
         }
@@ -832,11 +851,12 @@ public class BedESP extends Module {
                 GlStateManager.enableTexture2D();
                 GlStateManager.enableBlend();
                 GlStateManager.enableAlpha();
+                GlStateManager.enableRescaleNormal();
                 GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
                 float curX = row1X;
                 for (BlockCountEntry entry : entries) {
-                    if (entry.block != null && mc.getRenderItem() != null) {
-                        ItemStack stack = new ItemStack(entry.block, 1, Math.max(0, entry.meta));
+                    ItemStack stack = resolveIconStack(entry.block, entry.meta);
+                    if (stack != null && mc.getRenderItem() != null) {
                         mc.getRenderItem().renderItemIntoGUI(stack, Math.round(curX), Math.round(row1Y));
                     } else {
                         MinimalRenderer.drawRoundedRect(curX + 2.0F, row1Y + 2.0F, 12.0F, 12.0F, 3.0F, 0xFF000000 | entry.colorRgb);
@@ -1025,6 +1045,43 @@ public class BedESP extends Module {
     public void onLoadWorld(LoadWorldEvent event) {
         this.beds.clear();
         this.defenseCache.clear();
+    }
+
+    private static ItemStack resolveIconStack(Block block, int meta) {
+        if (block == null) {
+            return null;
+        }
+        int m = Math.max(0, meta);
+        if (block == Blocks.obsidian) return new ItemStack(Blocks.obsidian, 1, 0);
+        if (block == Blocks.end_stone) return new ItemStack(Blocks.end_stone, 1, 0);
+        if (block == Blocks.glass) return new ItemStack(Blocks.glass, 1, 0);
+        if (block == Blocks.stained_glass) return new ItemStack(Blocks.stained_glass, 1, m & 15);
+        if (block == Blocks.stained_glass_pane) return new ItemStack(Blocks.stained_glass_pane, 1, m & 15);
+        if (block == Blocks.glass_pane) return new ItemStack(Blocks.glass_pane, 1, 0);
+        if (block == Blocks.log) return new ItemStack(Blocks.log, 1, m & 3);
+        if (block == Blocks.log2) return new ItemStack(Blocks.log2, 1, m & 1);
+        if (block == Blocks.planks) return new ItemStack(Blocks.planks, 1, Math.min(5, m));
+        if (block == Blocks.wool) return new ItemStack(Blocks.wool, 1, m & 15);
+        if (block == Blocks.stained_hardened_clay) return new ItemStack(Blocks.stained_hardened_clay, 1, m & 15);
+        if (block == Blocks.hardened_clay) return new ItemStack(Blocks.hardened_clay, 1, 0);
+        if (block == Blocks.wooden_slab) return new ItemStack(Blocks.wooden_slab, 1, Math.min(5, m & 7));
+        if (block == Blocks.stone_slab) return new ItemStack(Blocks.stone_slab, 1, m & 7);
+        if (block == Blocks.bed) return new ItemStack(net.minecraft.init.Items.bed, 1, 0);
+        if (block == Blocks.cake) return new ItemStack(net.minecraft.init.Items.cake, 1, 0);
+
+        Item item = Item.getItemFromBlock(block);
+        if (item == null) {
+            return null;
+        }
+        int safeMeta = 0;
+        if (item.getHasSubtypes()) {
+            try {
+                safeMeta = Math.max(0, block.damageDropped(block.getStateFromMeta(m)));
+            } catch (Throwable ignored) {
+                safeMeta = 0;
+            }
+        }
+        return new ItemStack(item, 1, safeMeta);
     }
 
     @Override

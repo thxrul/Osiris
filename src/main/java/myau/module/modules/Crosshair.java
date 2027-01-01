@@ -84,10 +84,11 @@ public class Crosshair extends Module {
                 && mc.objectMouseOver != null
                 && mc.objectMouseOver.entityHit instanceof EntityLivingBase;
 
+        int style = this.getResolvedVisualStyle();
         int color = aimingEntity
                 ? 0xFFFF3232
-                : (MinimalTheme.isAstolfo()
-                    ? MinimalTheme.astolfoGradient(MinimalTheme.resolveTargetAccent(), System.currentTimeMillis(), 0)
+                : (style != 0
+                    ? MinimalTheme.styleAccent(style, System.currentTimeMillis(), 0)
                     : 0xFFFFFFFF);
 
         float len = this.length.getValue();

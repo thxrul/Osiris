@@ -19,6 +19,48 @@ public abstract class Module {
     protected int key;
     protected BindMode bindMode = BindMode.TOGGLE;
     protected boolean hidden;
+    protected myau.property.properties.ModeProperty visualStyle = null;
+
+    public myau.property.properties.ModeProperty ensureVisualStyleProperty() {
+        if (this.visualStyle == null) {
+            this.visualStyle = new myau.property.properties.ModeProperty(
+                    "Visual Style",
+                    0,
+                    new String[]{"Follow GUI", "Osiris", "Hades", "Vape", "Rise"}
+            );
+            this.visualStyle.setOwner(this);
+        }
+        return this.visualStyle;
+    }
+
+    public myau.property.properties.ModeProperty getVisualStyleProperty() {
+        return this.visualStyle;
+    }
+
+    /**
+     * Resolves the effective visual theme index for this module:
+     * 0 = Osiris, 1 = Hades, 2 = Vape, 3 = Rise.
+     * When set to "Follow GUI" (0) or unset, tracks ClickGUIModule's active UI Theme.
+     */
+    public int getResolvedVisualStyle() {
+        if (this.visualStyle != null && this.visualStyle.getValue() > 0) {
+            return this.visualStyle.getValue() - 1;
+        }
+        myau.module.modules.ClickGUIModule gui = myau.ui.impl.clickgui.minimal.MinimalTheme.guiModule();
+        return gui != null ? gui.uiTheme.getValue() : 0;
+    }
+
+    public boolean isVapeStyle() {
+        return getResolvedVisualStyle() == 2;
+    }
+
+    public boolean isRiseStyle() {
+        return getResolvedVisualStyle() == 3;
+    }
+
+    public boolean isHadesStyle() {
+        return getResolvedVisualStyle() == 1;
+    }
 
     public Module(String name, boolean enabled) {
         this(name, enabled, false, "");

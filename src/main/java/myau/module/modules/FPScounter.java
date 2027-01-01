@@ -110,24 +110,26 @@ public class FPScounter
         int alpha = (Integer)this.backgroundAlpha.getValue();
         int blur = (Integer)this.blurStrength.getValue();
 
-        if (myau.ui.impl.clickgui.minimal.MinimalTheme.isAstolfo()) {
+        int style = this.getResolvedVisualStyle();
+        if (style != 0) {
             myau.ui.impl.clickgui.minimal.MinimalTheme.markFontsReady();
             myau.util.font.impl.FontRenderer bf = myau.ui.impl.clickgui.minimal.MinimalTheme.bodyFont();
-            int accent = myau.ui.impl.clickgui.minimal.MinimalTheme.astolfoGradient(
-                    myau.ui.impl.clickgui.minimal.MinimalTheme.resolveTargetAccent(), System.currentTimeMillis(), 0);
+            int accent = myau.ui.impl.clickgui.minimal.MinimalTheme.styleAccent(style, System.currentTimeMillis(), 0);
             float aw = myau.ui.impl.clickgui.minimal.MinimalTheme.textWidth(bf, text) + 14f;
             float ah = myau.ui.impl.clickgui.minimal.MinimalTheme.textHeight(bf) + 8f;
             float ax = drawX - aw * 0.5f;
             float ay = drawY - ah * 0.5f;
-            myau.ui.impl.clickgui.minimal.MinimalRenderer.drawRoundedRectBorder(
-                    ax, ay, aw, ah, 5.0f, 0.85f, 0xDC000000, myau.ui.impl.clickgui.minimal.MinimalTheme.withAlpha(accent, 0.45f)
-            );
+            int bg = myau.ui.impl.clickgui.minimal.MinimalTheme.styleCardBg(style, style == 2);
+            int border = myau.ui.impl.clickgui.minimal.MinimalTheme.styleBorder(style, accent, style == 2 || style == 1);
+            float rad = myau.ui.impl.clickgui.minimal.MinimalTheme.styleRadius(style);
+            myau.ui.impl.clickgui.minimal.MinimalRenderer.drawRoundedRectBorder(ax, ay, aw, ah, rad, 0.85f, bg, border);
             String prefix = "FPS ";
             float pw = myau.ui.impl.clickgui.minimal.MinimalTheme.textWidth(bf, prefix);
             float tx = ax + 7f;
             float ty = ay + (ah - myau.ui.impl.clickgui.minimal.MinimalTheme.textHeight(bf)) * 0.5f + 0.5f;
             myau.ui.impl.clickgui.minimal.MinimalTheme.drawText(bf, prefix, tx, ty, accent);
-            myau.ui.impl.clickgui.minimal.MinimalTheme.drawText(bf, String.valueOf(fps), tx + pw, ty, myau.ui.impl.clickgui.minimal.MinimalTheme.textPrimary());
+            myau.ui.impl.clickgui.minimal.MinimalTheme.drawText(bf, String.valueOf(fps), tx + pw, ty,
+                    myau.ui.impl.clickgui.minimal.MinimalTheme.styleTextPrimary(style));
         } else {
             if (blur > 0) {
                 myau.util.shader.ShadowShader.drawShadow(rectX, rectY, w, h, radius, blur * 2.0f, ((Math.min(255, alpha)) << 24) | 0x000000);

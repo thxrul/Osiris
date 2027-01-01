@@ -58,9 +58,13 @@ public final class PropertyDescriptions {
         put("hud", "toggle alerts", "Prints a chat notification whenever a module is toggled.");
 
         // ClickGUI
-        put("clickgui", "ui theme", "Switches the entire UI and module visuals between Osiris and Hades.");
+        put("clickgui", "ui theme", "Switches the ClickGUI visual style between Osiris, Hades, Vape, and Rise.");
         put("clickgui", "font", "Selects any bundled TTF font, MSDF font, or the vanilla Minecraft font.");
         put("clickgui", "color", "Selects a preset accent color for the ClickGUI.");
+        GENERIC.put("visual style", "Sets this render module's style (Follow GUI, Osiris, Hades, Vape, or Rise).");
+        put("autoclicker", "open recorder", "Opens the 10-second click recorder window with a live CPS counter.");
+        put("autoclicker", "amplify", "Multiplies your recorded click speed/count by this factor.");
+        put("autoclicker", "mode", "Switches between Normal CPS randomization and shuffled Recorded Clicks.");
 
         // Crosshair
         put("crosshair", "length", "Adjusts the length of each crosshair arm.");

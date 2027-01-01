@@ -66,7 +66,8 @@ public class Hotbar extends Module {
         int bottomY = sr.getScaledHeight();
         float uiScale = HUD.getUiScale();
 
-        boolean astolfo = myau.ui.impl.clickgui.minimal.MinimalTheme.isAstolfo();
+        int style = this.getResolvedVisualStyle();
+        boolean astolfo = style != 0;
         float slotSize = astolfo ? 22.0f : 20.0f;
         float slotGap = astolfo ? 3.0f : 0.0f;
         float width = astolfo ? (slotSize * 9.0f + slotGap * 8.0f) : 182.0f;

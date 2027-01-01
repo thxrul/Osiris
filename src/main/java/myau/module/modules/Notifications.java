@@ -77,19 +77,20 @@ public class Notifications extends Module {
                                          float paddingX, float paddingY, float alpha) {
         float renderX = this.getAnimatedX(entry, x, alpha);
         int statusColor = this.getStatusColor(entry, text, alpha);
-        float radius = 6.0F;
-
-        boolean astolfo = myau.ui.impl.clickgui.minimal.MinimalTheme.isAstolfo();
-        int panel = astolfo
-                ? new Color(10, 10, 14, (int) (232 * alpha)).getRGB()
+        int style = this.getResolvedVisualStyle();
+        float radius = myau.ui.impl.clickgui.minimal.MinimalTheme.styleRadius(style);
+        boolean styled = style != 0;
+        int panel = styled
+                ? myau.ui.impl.clickgui.minimal.MinimalTheme.withAlpha(
+                        myau.ui.impl.clickgui.minimal.MinimalTheme.styleCardBg(style, false), 0.92F * alpha)
                 : new Color(10, 12, 16, (int) (92 * alpha)).getRGB();
-        int hoverLayer = new Color(255, 255, 255, (int) ((astolfo ? 4 : 9) * alpha)).getRGB();
-        int accent = astolfo
-                ? myau.ui.impl.clickgui.minimal.MinimalTheme.astolfoGradient(
-                        myau.ui.impl.clickgui.minimal.MinimalTheme.resolveTargetAccent(), System.currentTimeMillis(), 0)
+        int hoverLayer = new Color(255, 255, 255, (int) ((styled ? 4 : 9) * alpha)).getRGB();
+        int accent = styled
+                ? myau.ui.impl.clickgui.minimal.MinimalTheme.styleAccent(style, System.currentTimeMillis(), 0)
                 : statusColor;
-        int border = astolfo
-                ? myau.ui.impl.clickgui.minimal.MinimalTheme.withAlpha(accent, 0.50F * alpha)
+        int border = styled
+                ? myau.ui.impl.clickgui.minimal.MinimalTheme.withAlpha(
+                        myau.ui.impl.clickgui.minimal.MinimalTheme.styleBorder(style, accent, style != 3), alpha)
                 : new Color(255, 255, 255, (int) (24 * alpha)).getRGB();
         int depth = new Color(0, 0, 0, (int) (28 * alpha)).getRGB();
         int neutralText = new Color(238, 241, 245, (int) (242 * alpha)).getRGB();
@@ -101,12 +102,14 @@ public class Notifications extends Module {
         RenderUtil.drawRoundedRect(renderX + 1.0F, y + 1.0F, boxWidth - 2.0F, boxHeight - 2.0F, radius - 1.0F,
                 hoverLayer, true, true, true, true);
         RenderUtil.drawRoundedRectOutline(renderX + 0.5F, y + 0.5F, boxWidth - 1.0F, boxHeight - 1.0F,
-                radius, astolfo ? 0.85F : 1.0F, border, true, true, true, true);
+                radius, styled ? 0.85F : 1.0F, border, true, true, true, true);
 
-        this.drawProgress(entry, renderX, y, boxWidth, boxHeight, astolfo ? accent : statusColor, alpha, 1.0F);
+        this.drawProgress(entry, renderX, y, boxWidth, boxHeight, styled ? accent : statusColor, alpha, 1.0F);
         this.drawNotificationText(text, renderX + paddingX + 1.0F, y + paddingY + 1.0F,
-                astolfo ? new Color(215, 215, 230, (int) (245 * alpha)).getRGB() : new Color(238, 241, 245, (int) (242 * alpha)).getRGB(),
-                astolfo ? accent : statusColor);
+                styled ? myau.ui.impl.clickgui.minimal.MinimalTheme.withAlpha(
+                        myau.ui.impl.clickgui.minimal.MinimalTheme.styleTextPrimary(style), 0.96F * alpha)
+                       : new Color(238, 241, 245, (int) (242 * alpha)).getRGB(),
+                styled ? accent : statusColor);
     }
 
     private void drawProgress(NotificationManager.NotificationEntry entry, float x, float y, float width,

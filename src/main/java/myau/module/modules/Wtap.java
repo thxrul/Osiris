@@ -22,6 +22,8 @@ public class Wtap extends Module {
     private long durationTicks = 0L;
     public final FloatProperty delay = new FloatProperty("Delay", 5.5F, 0.0F, 10.0F);
     public final FloatProperty duration = new FloatProperty("Duration", 1.5F, 1.0F, 5.0F);
+    public final myau.property.properties.PercentProperty chance = new myau.property.properties.PercentProperty("Chance", 100);
+    public final myau.property.properties.BooleanProperty selectHits = new myau.property.properties.BooleanProperty("Select Hits", false);
 
     private boolean canTrigger() {
         return !(mc.thePlayer.movementInput.moveForward < 0.8F)
@@ -63,16 +65,28 @@ public class Wtap extends Module {
     @EventTarget
     public void onPacket(PacketEvent event) {
         if (this.isEnabled() && !event.isCancelled() && event.getType() == EventType.SEND) {
-            if (event.getPacket() instanceof C02PacketUseEntity
-                    && ((C02PacketUseEntity) event.getPacket()).getAction() == Action.ATTACK
-                    && !this.active
-                    && this.timer.hasTimeElapsed(500L)
-                    && mc.thePlayer.isSprinting()) {
-                this.timer.reset();
-                this.active = true;
-                this.stopForward = false;
-                this.delayTicks = this.delayTicks + (long) (50.0F * this.delay.getValue());
-                this.durationTicks = this.durationTicks + (long) (50.0F * this.duration.getValue());
+            if (event.getPacket() instanceof C02PacketUseEntity) {
+                C02PacketUseEntity packet = (C02PacketUseEntity) event.getPacket();
+                if (packet.getAction() == Action.ATTACK
+                        && !this.active
+                        && this.timer.hasTimeElapsed(500L)
+                        && mc.thePlayer.isSprinting()) {
+                    if (this.selectHits.getValue() && mc.theWorld != null) {
+                        net.minecraft.entity.Entity target = packet.getEntityFromWorld(mc.theWorld);
+                        if (target instanceof net.minecraft.entity.EntityLivingBase
+                                && ((net.minecraft.entity.EntityLivingBase) target).hurtTime > 4) {
+                            return;
+                        }
+                    }
+                    if (this.chance.getValue() < 100 && Math.random() * 100.0 > this.chance.getValue()) {
+                        return;
+                    }
+                    this.timer.reset();
+                    this.active = true;
+                    this.stopForward = false;
+                    this.delayTicks = this.delayTicks + (long) (50.0F * this.delay.getValue());
+                    this.durationTicks = this.durationTicks + (long) (50.0F * this.duration.getValue());
+                }
             }
         }
     }
